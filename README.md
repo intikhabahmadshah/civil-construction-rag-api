@@ -4,8 +4,8 @@ A full-stack Retrieval-Augmented Generation (RAG) API and web assistant for **Ci
 
 - **Author:** Intikhab Ahmad Shah (`TRN-2026-000059`)
 - **Program:** PSEB Tech Destination — AI Engineering Bootcamp (@atomcamp)
-- **Live Frontend:** *(paste your Vercel or Netlify URL after deployment)*
-- **Live API Docs:** *(paste your Railway URL after deployment)*`/docs`
+- **Live Frontend:** https://civil-construction-rag-api-frontend.vercel.app
+- **Live API Docs:** https://civil-construction-rag-api-production.up.railway.app/docs
 
 > Note: All documents in `backend/data/` are fictional sample SOPs prepared for demonstration purposes only (no private or client data).
 

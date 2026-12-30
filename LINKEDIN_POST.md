@@ -1,6 +1,6 @@
-# LinkedIn Post Draft
+# LinkedIn Post (Ready to Publish)
 
-> Replace the `[link]` placeholders after deploying Railway + Vercel, and attach a screenshot (or short screen recording) of the live frontend answering a Civil Construction question!
+> Attach `submission-assets/live-frontend-demo.png` (live screenshot of the deployed frontend answering an IPC retention question with sources) when publishing on LinkedIn!
 
 ---
 
@@ -19,9 +19,9 @@ I built a **Civil Construction Project Management RAG Assistant** — a deployed
 
 **What I learned:** Because Groq focuses on ultra-fast LLM inference rather than hosting embedding models, pairing pure-NumPy TF-IDF retrieval with Groq keeps Railway deployments tiny, fast, and reliable. Mocking the LLM call in `pytest` also lets you verify validation rules (`422`), file upload guards (`400`/`413`), out-of-scope refusals, and failure handling (`502`) instantaneously without spending API quota.
 
-Try the live app: [YOUR-VERCEL-FRONTEND-LINK]
-API Swagger docs: [YOUR-RAILWAY-URL]/docs
-Source code: [YOUR-GITHUB-REPO-LINK]
+Try the live app: https://civil-construction-rag-api-frontend.vercel.app
+API Swagger docs: https://civil-construction-rag-api-production.up.railway.app/docs
+Source code: https://github.com/intikhabahmadshah/civil-construction-rag-api
 
 Built during the AI Engineering Bootcamp at @atomcamp (PSEB Tech Destination).
 
