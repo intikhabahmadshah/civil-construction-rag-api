@@ -378,7 +378,7 @@
     </p>
     <div class="status-row">
       <span class="pill" id="status"><span class="dot"></span>Checking backend...</span>
-      <a class="docs-link" id="docsLink" href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">Open API /docs ↗</a>
+      <a class="docs-link" id="docsLink" href="https://civil-construction-rag-api-production.up.railway.app/docs" target="_blank" rel="noopener">Open API /docs ↗</a>
     </div>
   </header>
 
@@ -444,8 +444,8 @@
 </main>
 
 <script>
-  // STEP 1: After deploying your backend on Railway, replace this URL with your Railway URL (no trailing slash).
-  const API_URL = "http://127.0.0.1:8000";
+  // Live FastAPI backend deployed on Railway (no trailing slash).
+  const API_URL = "https://civil-construction-rag-api-production.up.railway.app";
 
   const $ = (id) => document.getElementById(id);
   $("docsLink").href = `${API_URL}/docs`;
