@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Civil Construction PM — RAG Assistant</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #162231;
+      --muted: #526277;
+      --border: #d7dee8;
+      --navy: #1b3048;
+      --navy-hover: #25405f;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --green: #0f766e;
+      --green-soft: #ccfbf1;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(22, 34, 49, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        linear-gradient(to right, rgba(27, 48, 72, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(27, 48, 72, 0.03) 1px, transparent 1px),
+        var(--bg);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 20px 14px 40px;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #243f5e 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 24px 24px 20px;
+      margin-bottom: 16px;
+      border-bottom: 4px solid var(--amber);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.2;
+    }
+
+    .sub {
+      margin: 0 0 14px;
+      color: #dbe4ef;
+      font-size: 14px;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .pill.ok { background: rgba(16, 185, 129, 0.22); color: #d1fae5; }
+    .pill.warn { background: rgba(245, 158, 11, 0.28); color: #fef3c7; }
+    .pill.err { background: rgba(239, 68, 68, 0.28); color: #fee2e2; }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .docs-link {
+      color: #fde68a;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .docs-link:hover { text-decoration: underline; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--navy);
+    }
+
+    h3 {
+      margin: 14px 0 8px;
+      font-size: 14px;
+      color: var(--navy);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      margin: 0;
+      text-align: left;
+    }
+
+    .chip:hover {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    textarea:focus, input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .topk-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .topk-group select {
+      width: auto;
+      padding: 7px 10px;
+    }
+
+    button.primary {
+      background: var(--navy);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button.primary:hover:not(:disabled) { background: var(--navy-hover); }
+    button.primary:disabled { opacity: 0.6; cursor: wait; }
+
+    button.danger {
+      background: transparent;
+      border: 1px solid #f2b8b5;
+      color: var(--red);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.danger:hover { background: var(--red-soft); }
+
+    .answer-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border-left: 4px solid var(--amber);
+      white-space: pre-wrap;
+      font-size: 14.5px;
+    }
+
+    .answer-box.error {
+      background: var(--red-soft);
+      border-left-color: var(--red);
+      color: var(--red);
+    }
+
+    .sources-title {
+      margin: 14px 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .source {
+      font-size: 13px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .source-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .source-head b { color: var(--navy); }
+
+    .score-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--amber-soft);
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 16px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details summary::after { content: "+"; font-size: 20px; color: var(--amber); }
+    details[open] summary::after { content: "−"; }
+
+    .doc-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .doc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      font-size: 13.5px;
+    }
+
+    .doc-meta { color: var(--muted); font-size: 12px; margin-left: 8px; }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    @media (min-width: 700px) {
+      .grid-two { grid-template-columns: 1fr 1fr; }
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface-alt);
+    }
+
+    .hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 4px 0 10px;
+    }
+
+    .msg {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .msg.ok { color: var(--green); font-weight: 600; }
+    .msg.error { color: var(--red); font-weight: 600; }
+
+    .file-input {
+      width: 100%;
+      padding: 8px;
+      background: #fff;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <span class="eyebrow">AI Engineering RAG Assistant · Sample SOP Knowledge Base</span>
+    <h1>Civil Construction Project Management Assistant</h1>
+    <p class="sub">
+      Ask grounded questions across concrete &amp; rebar QA/QC, site HSE safety, FIDIC/PEC contract &amp; IPC rules,
+      scheduling &amp; RFIs, and handover closeout procedures.
+    </p>
+    <div class="status-row">
+      <span class="pill" id="status"><span class="dot"></span>Checking backend...</span>
+      <a class="docs-link" id="docsLink" href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">Open API /docs ↗</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Ask a Project Management Question</h2>
+    <div class="chips" id="sampleChips">
+      <button type="button" class="chip" data-q="What is the minimum wet curing duration for OPC concrete?">OPC curing duration?</button>
+      <button type="button" class="chip" data-q="When is a Permit-to-Work (PTW) mandatory on site?">Permit-to-Work rules?</button>
+      <button type="button" class="chip" data-q="How is retention money deducted and released under IPCs?">IPC retention release?</button>
+      <button type="button" class="chip" data-q="At what wind speed must tower crane operations stop?">Crane wind shutdown?</button>
+      <button type="button" class="chip" data-q="What are the rectification deadlines for Category A, B, and C snags?">Snag list SLAs?</button>
+    </div>
+
+    <textarea id="question" placeholder="e.g. What is the concrete slump tolerance and 28-day cube sampling requirement?"></textarea>
+    <div class="controls">
+      <label class="topk-group" for="topK">
+        Sources to retrieve (top_k):
+        <select id="topK">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="5">5</option>
+          <option value="7">7</option>
+        </select>
+      </label>
+      <button type="button" class="primary" id="askBtn">Ask Assistant</button>
+    </div>
+    <div id="answerWrap"></div>
+    <div id="sources"></div>
+  </section>
+
+  <section class="card">
+    <details id="kbDetails">
+      <summary>Manage Knowledge Base (Documents &amp; Uploads)</summary>
+      <h3>Loaded Documents</h3>
+      <div class="doc-list" id="docList">
+        <p class="hint">Loading documents...</p>
+      </div>
+
+      <div class="grid-two">
+        <div class="panel">
+          <h3 style="margin-top:0">Add Text Document</h3>
+          <p class="hint">Paste a site memo, addendum, or SOP (stored in memory until restart).</p>
+          <input type="text" id="docTitle" placeholder="Title, e.g. pile-testing-sop" />
+          <textarea id="docText" placeholder="Paste document text (at least 20 characters)..." style="margin-top:8px; min-height:92px;"></textarea>
+          <button type="button" class="primary" id="addBtn" style="margin-top:10px; width:100%;">Add Document</button>
+          <p id="addResult" class="msg"></p>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0">Upload File (.txt, .md, .pdf)</h3>
+          <p class="hint">Maximum size: 2 MB. Uploaded files are chunked and indexed immediately.</p>
+          <input type="file" id="fileInput" class="file-input" accept=".txt,.md,.pdf" />
+          <button type="button" class="primary" id="uploadBtn" style="margin-top:10px; width:100%;">Upload &amp; Index</button>
+          <p id="uploadResult" class="msg"></p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    Built by <strong>Intikhab Ahmad Shah</strong> · FastAPI, Pydantic, Groq API &amp; NumPy TF-IDF Vector Search · Sample SOP data for demo only.
+  </footer>
+</main>
+
+<script>
+  // STEP 1: After deploying your backend on Railway, replace this URL with your Railway URL (no trailing slash).
+  const API_URL = "http://127.0.0.1:8000";
+
+  const $ = (id) => document.getElementById(id);
+  $("docsLink").href = `${API_URL}/docs`;
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function setStatus(kind, text) {
+    const el = $("status");
+    el.className = `pill ${kind}`;
+    el.innerHTML = `<span class="dot"></span>${escapeHtml(text)}`;
+  }
+
+  function extractError(data, statusText) {
+    if (!data || !data.detail) return statusText || "Request failed";
+    if (typeof data.detail === "string") return data.detail;
+    return JSON.stringify(data.detail);
+  }
+
+  async function checkHealth() {
+    try {
+      const res = await fetch(`${API_URL}/health`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data.api_key_set) {
+        setStatus("warn", `Connected, but GROQ_API_KEY is not set (${data.documents} docs, ${data.chunks} chunks)`);
+      } else if (data.chunks === 0) {
+        setStatus("warn", `Backend connected, but 0 chunks loaded yet`);
+      } else {
+        const modelLabel = data.model ? ` · ${data.model}` : "";
+        setStatus("ok", `Backend connected · ${data.documents} doc(s), ${data.chunks} chunks${modelLabel}`);
+      }
+      await loadDocuments();
+    } catch (err) {
+      setStatus("err", `Cannot reach backend at ${API_URL}`);
+      $("docList").innerHTML = `<p class="msg error">Backend unreachable. Start uvicorn or check API_URL.</p>`;
+    }
+  }
+
+  async function loadDocuments() {
+    try {
+      const res = await fetch(`${API_URL}/documents`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const docs = await res.json();
+      if (!docs.length) {
+        $("docList").innerHTML = `<p class="hint">No documents currently loaded.</p>`;
+        return;
+      }
+      $("docList").innerHTML = docs.map((d) => `
+        <div class="doc-item">
+          <div>
+            <strong>${escapeHtml(d.title)}</strong>
+            <span class="doc-meta">${Number(d.chunks)} chunk(s)</span>
+          </div>
+          <button type="button" class="danger" data-delete="${escapeHtml(d.title)}">Delete</button>
+        </div>
+      `).join("");
+    } catch (err) {
+      $("docList").innerHTML = `<p class="msg error">Could not load document list.</p>`;
+    }
+  }
+
+  async function ask() {
+    const question = $("question").value.trim();
+    const topK = Number($("topK").value) || 3;
+    if (question.length < 3) {
+      $("answerWrap").innerHTML = `<div class="answer-box error">Please enter a question of at least 3 characters.</div>`;
+      $("sources").innerHTML = "";
+      return;
+    }
+    $("askBtn").disabled = true;
+    $("answerWrap").innerHTML = `<div class="answer-box">Searching construction SOPs and drafting grounded answer...</div>`;
+    $("sources").innerHTML = "";
+    try {
+      const res = await fetch(`${API_URL}/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, top_k: topK })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractError(data, res.statusText));
+
+      $("answerWrap").innerHTML = `<div class="answer-box">${escapeHtml(data.answer)}</div>`;
+      if (Array.isArray(data.sources) && data.sources.length) {
+        $("sources").innerHTML =
+          `<div class="sources-title">Retrieved Sources (${data.sources.length})</div>` +
+          data.sources.map((s) => `
+            <div class="source">
+              <div class="source-head">
+                <b>${escapeHtml(s.title)}</b>
+                <span class="score-badge">Similarity ${Number(s.score).toFixed(4)}</span>
+              </div>
+              <div>${escapeHtml(s.text)}</div>
+            </div>
+          `).join("");
+      }
+    } catch (err) {
+      $("answerWrap").innerHTML = `<div class="answer-box error">Error: ${escapeHtml(err.message)}</div>`;
+    } finally {
+      $("askBtn").disabled = false;
+    }
+  }
+
+  async function addDocument() {
+    const title = $("docTitle").value.trim();
+    const text = $("docText").value.trim();
+    const out = $("addResult");
+    if (!title || text.length < 20) {
+      out.className = "msg error";
+      out.textContent = "Provide a title and at least 20 characters of text.";
+      return;
+    }
+    $("addBtn").disabled = true;
+    out.className = "msg";
+    out.textContent = "Indexing document...";
+    try {
+      const res = await fetch(`${API_URL}/documents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, text })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractError(data, res.statusText));
+      out.className = "msg ok";
+      out.textContent = `Added "${data.title}" (${data.chunks_added} chunk(s)). Total chunks: ${data.total_chunks}.`;
+      $("docTitle").value = "";
+      $("docText").value = "";
+      await checkHealth();
+    } catch (err) {
+      out.className = "msg error";
+      out.textContent = `Error: ${err.message}`;
+    } finally {
+      $("addBtn").disabled = false;
+    }
+  }
+
+  async function uploadFile() {
+    const fileInput = $("fileInput");
+    const out = $("uploadResult");
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) {
+      out.className = "msg error";
+      out.textContent = "Select a .txt, .md, or .pdf file first.";
+      return;
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+    $("uploadBtn").disabled = true;
+    out.className = "msg";
+    out.textContent = "Uploading and indexing file...";
+    try {
+      const res = await fetch(`${API_URL}/upload`, {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractError(data, res.statusText));
+      out.className = "msg ok";
+      out.textContent = `Uploaded "${data.title}" (${data.chunks_added} chunk(s)). Total chunks: ${data.total_chunks}.`;
+      fileInput.value = "";
+      await checkHealth();
+    } catch (err) {
+      out.className = "msg error";
+      out.textContent = `Error: ${err.message}`;
+    } finally {
+      $("uploadBtn").disabled = false;
+    }
+  }
+
+  async function deleteDocument(title) {
+    if (!confirm(`Delete "${title}" from the active knowledge base?`)) return;
+    try {
+      const res = await fetch(`${API_URL}/documents/${encodeURIComponent(title)}`, {
+        method: "DELETE"
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractError(data, res.statusText));
+      await checkHealth();
+    } catch (err) {
+      alert(`Could not delete document: ${err.message}`);
+    }
+  }
+
+  $("askBtn").addEventListener("click", ask);
+  $("addBtn").addEventListener("click", addDocument);
+  $("uploadBtn").addEventListener("click", uploadFile);
+
+  $("question").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") ask();
+  });
+
+  $("sampleChips").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-q]");
+    if (!btn) return;
+    $("question").value = btn.getAttribute("data-q");
+    $("question").focus();
+  });
+
+  $("docList").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-delete]");
+    if (!btn) return;
+    deleteDocument(btn.getAttribute("data-delete"));
+  });
+
+  checkHealth();
+</script>
+</body>
+</html>
